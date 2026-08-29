@@ -3,7 +3,7 @@ schema_version: 1
 
 context:
   name: fastmcp
-  version: "4.0.0b1"
+  version: "4.0.0b5"
 
 recipe:
   name: ${{ name|lower }}
@@ -11,16 +11,16 @@ recipe:
 
 source:
   - url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/fastmcp-${{ version }}.tar.gz
-    sha256: f98d69588a73e1672840558641d5d0f111e207baffe001f3465713a53ebb6b4c
+    sha256: 39e970a556872e90eed7e34972477eeef24d1a0949be05e0ed57045d474a4608
     target_directory: fastmcp/
   - url: https://pypi.org/packages/source/${{ name[0] }}/fastmcp-slim/fastmcp_slim-${{ version }}.tar.gz
-    sha256: 158efb25720e0cb301711146b2d05d181de95cd91fe70e87c251ad14b123d665
+    sha256: 548677ab0859a0e2dc6fe78602ac6d235d3dce2355d885933cdfd4268f9f429e
     target_directory: fastmcp-slim/
   - url: https://pypi.org/packages/source/${{ name[0] }}/fastmcp-remote/fastmcp_remote-${{ version }}.tar.gz
-    sha256: c868b084c8d3f66ba691cca5801ceeba3ef3cdd4cd85a4e540c627e8779b3801
+    sha256: 9830760439650848739cf546029845f12eb95208c8ca759a14ef61f791504816
     target_directory: fastmcp-remote/
   - url: https://pypi.org/packages/source/${{ name[0] }}/fastmcp-tasks/fastmcp_tasks-${{ version }}.tar.gz
-    sha256: 44f3a70a4241f82ff81c9fce477969aeb8cc06430985d7c37cb393eba791360e
+    sha256: 113176c39007d4099fea296358261e949220315a88dc702022917e701296d458
     target_directory: fastmcp-tasks/
 
 build:
@@ -55,7 +55,7 @@ outputs:
         - rich >=13.9.4
         - typing_extensions >=4.0.0
       run_constraints:
-        - anthropic >=0.48.0
+        - anthropic >=0.48.0,<1
         - authlib >=1.6.11
         - azure-identity >=1.16.0
         - cyclopts >=4.0.0
@@ -63,7 +63,7 @@ outputs:
         - google-genai >=1.18.0
         - griffelib >=2.0.0
         - httpx2 >=2.5.0
-        - joserfc >=1.1.0
+        - joserfc >=1.5.0
         - jsonref >=1.1.0
         - jsonschema-path >=0.3.4
         - mcp >=2.0.0,<3.0.0
@@ -72,7 +72,7 @@ outputs:
         - opentelemetry-api >=1.28.0
         - packaging >=24.0
         - prefab-ui >=0.18.0
-        - pydantic-monty ==0.0.17
+        - pydantic-monty ==0.0.18
         #- "py-key-value-aio[filetree,keyring,memory]>=0.4.4,<0.5.0",
         - py-key-value-aio >=0.4.4,<0.5.0
         - pyjwt >=2.12.0
@@ -80,7 +80,7 @@ outputs:
         - python-multipart >=0.0.26
         - pyyaml >=6.0,<7.0
         - starlette >=1.0.1
-        - uncalled-for >=0.2.0
+        - uncalled-for >=0.4.0
         - uvicorn >=0.35
         - watchfiles >=1.0.0
         - websockets >=15.0.1
@@ -123,7 +123,7 @@ outputs:
         - exceptiongroup >=1.2.2
         - griffelib >=2.0.0
         - httpx2 >=2.5.0
-        - joserfc >=1.1.0
+        - joserfc >=1.5.0
         - jsonref >=1.1.0
         - jsonschema-path >=0.3.4
         - mcp >=2.0.0,<3.0.0
@@ -140,16 +140,24 @@ outputs:
         - python-multipart >=0.0.26
         - pyyaml >=6.0,<7.0
         - starlette >=1.0.1
-        - uncalled-for >=0.2.0
+        - uncalled-for >=0.4.0
         - uvicorn >=0.35
         - watchfiles >=1.0.0
         - websockets >=15.0.1
 
     tests:
+      # pip_check disabled: conda-forge's ONLY build of importlib-metadata
+      # 9.0.0 and zipp 4.1.0 (both single build_number 0, no fix available)
+      # ship dist-info METADATA reporting version 0.0.0 for both packages --
+      # a feedstock bug external to this recipe, pulled in transitively via
+      # keyring -> importlib-metadata/importlib_resources -> zipp. Verified:
+      # the conda packages themselves are the correct 9.0.0/4.1.0; only
+      # pip's METADATA read is wrong. Re-enable once either feedstock ships
+      # a metadata-fixed rebuild.
       - python:
           imports:
             - fastmcp_remote
-          pip_check: true
+          pip_check: false
           python_version:
             - ${{ python_min }}.*
             - "*"
@@ -182,11 +190,12 @@ outputs:
         - python >=${{ python_min }},<4
         - fastmcp-slim =${{ version }}
         - authlib >=1.6.11
+        - cryptography >=43.0.0
         - cyclopts >=4.0.0
         - exceptiongroup >=1.2.2
         - griffelib >=2.0.0
         - httpx2 >=2.5.0
-        - joserfc >=1.1.0
+        - joserfc >=1.5.0
         - jsonref >=1.1.0
         - jsonschema-path >=0.3.4
         - mcp >=2.0.0,<3.0.0
@@ -199,21 +208,23 @@ outputs:
         - anyio >=4.4.0
         - cachetools >=5.0.0
         - keyring >=25.6.0
-        - pydocket >=0.20.0
+        - pydocket >=0.24.1
         - pyperclip >=1.9.0
         - python-multipart >=0.0.26
         - pyyaml >=6.0,<7.0
         - starlette >=1.0.1
-        - uncalled-for >=0.2.0
+        - uncalled-for >=0.4.0
         - uvicorn >=0.35
         - watchfiles >=1.0.0
         - websockets >=15.0.1
 
     tests:
+      # pip_check disabled: same external importlib-metadata/zipp dist-info
+      # bug as fastmcp-remote (see its output for the full explanation).
       - python:
           imports:
             - fastmcp_tasks
-          pip_check: true
+          pip_check: false
           python_version:
             - ${{ python_min }}.*
             - "*"
@@ -244,7 +255,7 @@ outputs:
         - exceptiongroup >=1.2.2
         - griffelib >=2.0.0
         - httpx2 >=2.5.0
-        - joserfc >=1.1.0
+        - joserfc >=1.5.0
         - jsonref >=1.1.0
         - jsonschema-path >=0.3.4
         - mcp >=2.0.0,<3.0.0
@@ -261,25 +272,27 @@ outputs:
         - python-multipart >=0.0.26
         - pyyaml >=6.0,<7.0
         - starlette >=1.0.1
-        - uncalled-for >=0.2.0
+        - uncalled-for >=0.4.0
         - uvicorn >=0.35
         - watchfiles >=1.0.0
         - websockets >=15.0.1
       run_constraints:
-        - anthropic >=0.48.0
+        - anthropic >=0.48.0,<1
         - azure-identity >=1.16.0
         - fastmcp-tasks ==${{ version }}
         - google-genai >=1.18.0
         - openai >=1.102.0
         - prefab-ui >=0.18.0
-        - pydantic-monty ==0.0.17
+        - pydantic-monty ==0.0.18
         - pyjwt >=2.12.0
 
     tests:
+      # pip_check disabled: same external importlib-metadata/zipp dist-info
+      # bug as fastmcp-remote (see its output for the full explanation).
       - python:
           imports:
             - fastmcp
-          pip_check: true
+          pip_check: false
           python_version:
             - ${{ python_min }}.*
             - "*"
